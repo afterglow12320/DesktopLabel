@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src file: data:">
+  <title>桌面标签</title>
+  <link rel="stylesheet" href="box.css">
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="bg-image" id="bgImage"></div>
+    <div class="content" id="content">
+      <div class="text" id="text" data-placeholder="点击右上角铅笔按钮编辑文字"></div>
+    </div>
+    <div class="drag-layer" id="dragLayer"></div>
+
+    <div class="chrome" id="chrome">
+      <button class="chip" id="btnEdit" title="编辑文字">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+        </svg>
+      </button>
+      <button class="chip" id="btnSettings" title="打开设置面板">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6h10"></path>
+          <path d="M18 6h2"></path>
+          <circle cx="16" cy="6" r="2"></circle>
+          <path d="M4 12h2"></path>
+          <path d="M10 12h10"></path>
+          <circle cx="8" cy="12" r="2"></circle>
+          <path d="M4 18h10"></path>
+          <path d="M18 18h2"></path>
+          <circle cx="16" cy="18" r="2"></circle>
+        </svg>
+      </button>
+      <button class="chip" id="btnLock" title="锁定（鼠标穿透，Ctrl+Alt+L 解锁）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4.5" y="11" width="15" height="9.5" rx="2.5"></rect>
+          <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+        </svg>
+      </button>
+      <button class="chip chip-danger" id="btnDelete" title="删除这个文本框">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7h16"></path>
+          <path d="M10 11v6M14 11v6"></path>
+          <path d="M6 7l1 12.2A2 2 0 0 0 9 21h6a2 2 0 0 0 2-1.8L18 7"></path>
+          <path d="M9 7V4.8A1.8 1.8 0 0 1 10.8 3h2.4A1.8 1.8 0 0 1 15 4.8V7"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="resize" id="resize" title="拖动调整大小">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"
+           stroke-linecap="round">
+        <path d="M17 7 7 17"></path>
+        <path d="M17 12l-5 5"></path>
+      </svg>
+    </div>
+  </div>
+  <script src="box.js"></script>
+</body>
+</html>

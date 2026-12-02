@@ -1,0 +1,71 @@
+{
+  "name": "desktop-label",
+  "productName": "DesktopLabel",
+  "version": "0.1.0",
+  "description": "把文字贴在桌面上：可拖动、可锁定、鼠标可穿透的桌面文本框（类似桌面歌词）",
+  "author": "DesktopLabel contributors",
+  "license": "MIT",
+  "homepage": "https://github.com/afterglow12320/DesktopLabel",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/afterglow12320/DesktopLabel.git"
+  },
+  "bugs": {
+    "url": "https://github.com/afterglow12320/DesktopLabel/issues"
+  },
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win",
+    "dist:portable": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "45.6.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.desktoplabel.app",
+    "productName": "DesktopLabel",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "resources/**/*",
+      "!resources/icon-source.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "桌面标签",
+      "artifactName": "DesktopLabel-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "DesktopLabel-Portable-${version}.${ext}"
+    }
+  },
+  "allowScripts": {
+    "electron@45.6.0": true,
+    "electron-winstaller@5.4.0": true
+  }
+}

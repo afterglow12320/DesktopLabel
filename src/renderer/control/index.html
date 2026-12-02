@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src file: data:">
+  <title>桌面标签 · 控制面板</title>
+  <link rel="stylesheet" href="control.css">
+</head>
+<body>
+  <div class="app">
+    <header class="titlebar">
+      <div class="titlebar-left">
+        <img class="logo" src="../../../resources/logo.png" alt="">
+        <div class="app-name">桌面标签 <span class="app-sub">DesktopLabel</span></div>
+      </div>
+      <div class="titlebar-right">
+        <span class="version" id="versionBadge">v0.1.0</span>
+        <button class="win-btn" id="btnMin" title="最小化">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M5 12h14"></path>
+          </svg>
+        </button>
+        <button class="win-btn win-close" id="btnClose" title="关闭到托盘">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <button class="btn btn-primary btn-new" id="btnNew">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          新建文本框
+        </button>
+
+        <div class="list-title">
+          <span>我的文本框</span>
+          <span class="count" id="boxCount">0</span>
+        </div>
+        <ul class="box-list" id="boxList"></ul>
+
+        <div class="sidebar-foot">
+          <label class="switch-row" title="闲置 3 秒后隐藏文本框的边框和按钮，鼠标悬停时恢复">
+            <span class="switch-label">空闲时自动隐藏</span>
+            <span class="switch">
+              <input type="checkbox" id="autoHideChrome" checked>
+              <span class="switch-track"></span>
+            </span>
+          </label>
+          <label class="switch-row">
+            <span class="switch-label">开机自启</span>
+            <span class="switch">
+              <input type="checkbox" id="autoLaunch">
+              <span class="switch-track"></span>
+            </span>
+          </label>
+          <div class="hint" id="hotkeyHint">
+            Ctrl+Alt+L 锁定 / 解锁全部<br>
+            Ctrl+Alt+N 新建文本框
+          </div>
+          <div class="foot-actions">
+            <button class="link-btn" id="btnConfigDir">数据目录</button>
+            <button class="link-btn" id="btnQuit">退出应用</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="empty" id="emptyState">
+          <div class="empty-icon"><img src="../../../resources/logo.png" alt=""></div>
+          <h2>把文字放到桌面的任意角落</h2>
+          <p>新建一个文本框，拖动摆放到喜欢的位置。<br>锁定后鼠标会穿透，完全不影响你正常使用电脑。</p>
+          <button class="btn btn-primary" id="btnEmptyNew">新建第一个文本框</button>
+          <div class="empty-tips">
+            <div class="tip"><span class="kbd">拖动</span>移动位置</div>
+            <div class="tip"><span class="kbd">✎</span>编辑文字</div>
+            <div class="tip"><span class="kbd">⚙</span>调整样式</div>
+            <div class="tip"><span class="kbd">🔒</span>锁定穿透</div>
+          </div>
+        </div>
+
+        <section class="editor hidden" id="editor">
+          <div class="editor-head">
+            <div class="editor-head-text">
+              <h2 id="editorTitle">文本框</h2>
+              <div class="editor-sub">在桌面上直接拖动文本框可以移动位置，右下角可以调整大小</div>
+            </div>
+            <div class="head-actions">
+              <span class="pill" id="lockPill">可编辑</span>
+              <button class="icon-btn" id="btnLocate" title="在屏幕上定位这个文本框">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <circle cx="12" cy="12" r="7"></circle>
+                  <circle cx="12" cy="12" r="2.5"></circle>
+                  <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="editor-scroll">
+            <div class="card">
+              <h3>内容</h3>
+              <textarea id="fText" rows="4" placeholder="输入要显示的文字…" spellcheck="false"></textarea>
+            </div>
+
+            <div class="card">
+              <h3>文字样式</h3>
+
+              <div class="field">
+                <label>字体</label>
+                <div class="font-picker">
+                  <button class="font-btn" id="fontBtn" type="button">
+                    <span class="font-btn-text" id="fontBtnText">Microsoft YaHei</span>
+                    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                      <path d="M6 9l6 6 6-6"></path>
+                    </svg>
+                  </button>
+                  <div class="font-pop hidden" id="fontPop">
+                    <div class="font-search-wrap">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="11" cy="11" r="6.5"></circle>
+                        <path d="M16 16l4 4"></path>
+                      </svg>
+                      <input id="fontSearch" placeholder="搜索字体，中英文都可以" autocomplete="off" spellcheck="false">
+                    </div>
+                    <ul class="font-list" id="fontList"></ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="field">
+                  <label>字号 <span class="val" id="sizeVal">24 px</span></label>
+                  <div class="range-with-input">
+                    <input type="range" id="rSize" min="8" max="400" step="1" value="24">
+                    <input type="number" class="mini-num" id="fSize" min="8" max="400" step="1" value="24">
+                  </div>
+                </div>
+                <div class="field">
+                  <label>行高 <span class="val" id="lineHeightVal">1.4</span></label>
+                  <input type="range" id="rLineHeight" min="0.8" max="3" step="0.05" value="1.4">
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="field">
+                  <label>字间距 <span class="val" id="letterSpacingVal">0 px</span></label>
+                  <input type="range" id="rLetterSpacing" min="-10" max="50" step="0.5" value="0">
+                </div>
+                <div class="field">
+                  <label>文字颜色 <span class="val" id="textAlphaVal">100%</span></label>
+                  <div class="color-row">
+                    <input type="color" id="fColor" value="#ffffff">
+                    <input type="range" id="rTextAlpha" min="0" max="100" step="1" value="100">
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="field">
+                  <label>样式</label>
+                  <div class="seg" id="styleSeg">
+                    <button type="button" data-toggle="bold" class="font-bold">B</button>
+                    <button type="button" data-toggle="italic" class="font-italic">I</button>
+                    <button type="button" data-toggle="underline" class="font-underline">U</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>水平对齐</label>
+                  <div class="seg" id="alignSeg">
+                    <button type="button" data-align="left" title="左对齐">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M4 6h16M4 12h10M4 18h16"></path>
+                      </svg>
+                    </button>
+                    <button type="button" data-align="center" title="居中">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M4 6h16M7 12h10M4 18h16"></path>
+                      </svg>
+                    </button>
+                    <button type="button" data-align="right" title="右对齐">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M4 6h16M10 12h10M4 18h16"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="field">
+                  <label>垂直对齐</label>
+                  <div class="seg" id="valignSeg">
+                    <button type="button" data-valign="top">顶部</button>
+                    <button type="button" data-valign="middle">居中</button>
+                    <button type="button" data-valign="bottom">底部</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>文字阴影 <span class="val" id="shadowVal">60%</span></label>
+                  <div class="shadow-row">
+                    <span class="switch small">
+                      <input type="checkbox" id="fShadow" checked>
+                      <span class="switch-track"></span>
+                    </span>
+                    <input type="range" id="rShadow" min="0" max="100" step="1" value="60">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>背景</h3>
+              <div class="row">
+                <div class="field">
+                  <label>背景颜色 <span class="val" id="bgAlphaVal">40%</span></label>
+                  <div class="color-row">
+                    <input type="color" id="fBgColor" value="#101418">
+                    <input type="range" id="rBgAlpha" min="0" max="100" step="1" value="40">
+                  </div>
+                </div>
+                <div class="field">
+                  <label>圆角 <span class="val" id="radiusVal">16 px</span></label>
+                  <input type="range" id="rRadius" min="0" max="200" step="1" value="16">
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label>内边距 <span class="val" id="paddingVal">18 px</span></label>
+                  <input type="range" id="rPadding" min="0" max="200" step="1" value="18">
+                </div>
+                <div class="field"></div>
+              </div>
+              <div class="field">
+                <label>文本框形状</label>
+                <div class="seg" id="shapeSeg">
+                  <button type="button" data-shape="rect">圆角矩形</button>
+                  <button type="button" data-shape="ellipse">椭圆</button>
+                  <button type="button" data-shape="pill">胶囊</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" id="cardBgImage">
+              <h3>背景图片</h3>
+              <div class="bg-image-row">
+                <div class="bg-thumb" id="bgThumb">
+                  <span class="bg-thumb-empty">无图片</span>
+                  <img id="bgThumbImg" alt="" class="hidden">
+                </div>
+                <div class="bg-image-actions">
+                  <button class="btn btn-ghost" id="btnPickBg" type="button">选择图片…</button>
+                  <button class="btn btn-ghost danger-text hidden" id="btnClearBg" type="button">移除图片</button>
+                  <div class="mini-hint">支持 PNG / JPG / GIF / WebP</div>
+                </div>
+              </div>
+
+              <div class="field" id="imgFitField">
+                <label>填充方式</label>
+                <div class="seg" id="fitSeg">
+                  <button type="button" data-fit="cover">裁切填满</button>
+                  <button type="button" data-fit="contain">完整显示</button>
+                  <button type="button" data-fit="fill">拉伸</button>
+                  <button type="button" data-fit="tile">平铺</button>
+                </div>
+              </div>
+
+              <div class="field" id="imgZoomField">
+                <label>图片缩放 <span class="val" id="imgZoomVal">100%</span></label>
+                <input type="range" id="rImgZoom" min="100" max="300" step="1" value="100">
+              </div>
+
+              <div class="row" id="imgPanFields">
+                <div class="field">
+                  <label>横向位置 <span class="val" id="imgXVal">0%</span></label>
+                  <input type="range" id="rImgX" min="-50" max="50" step="1" value="0">
+                </div>
+                <div class="field">
+                  <label>纵向位置 <span class="val" id="imgYVal">0%</span></label>
+                  <input type="range" id="rImgY" min="-50" max="50" step="1" value="0">
+                </div>
+              </div>
+              <div class="mini-hint">放大图片后可以调整取景位置；配合「文本框形状」还能做成圆形或胶囊形的照片卡片</div>
+
+              <div class="field" id="imgAlphaField">
+                <label>图片不透明度 <span class="val" id="imgAlphaVal">100%</span></label>
+                <input type="range" id="rImgAlpha" min="0" max="100" step="1" value="100">
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>位置与大小</h3>
+              <div class="row four">
+                <div class="field">
+                  <label>X</label>
+                  <input type="number" id="fX" step="1" value="0">
+                </div>
+                <div class="field">
+                  <label>Y</label>
+                  <input type="number" id="fY" step="1" value="0">
+                </div>
+                <div class="field">
+                  <label>宽度</label>
+                  <input type="number" id="fW" step="1" min="120" value="360">
+                </div>
+                <div class="field">
+                  <label>高度</label>
+                  <input type="number" id="fH" step="1" min="60" value="140">
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>行为</h3>
+              <div class="switch-row big">
+                <div class="switch-copy">
+                  <div class="switch-title">锁定（鼠标穿透）</div>
+                  <div class="switch-desc">锁定后鼠标点击会穿透文本框，不影响操作其它窗口</div>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="fLock">
+                  <span class="switch-track"></span>
+                </span>
+              </div>
+              <div class="switch-row big">
+                <div class="switch-copy">
+                  <div class="switch-title">始终置顶</div>
+                  <div class="switch-desc">开启后文本框始终显示在其它窗口上方；关闭时只在桌面层，会被普通窗口正常遮挡</div>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="fTop">
+                  <span class="switch-track"></span>
+                </span>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-ghost" id="btnReset" type="button">恢复默认样式</button>
+                <button class="btn btn-danger" id="btnDelete" type="button">删除文本框</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="control.js"></script>
+</body>
+</html>
