@@ -10,6 +10,16 @@
 
 ![控制面板](docs/screenshots/control.png)
 
+## 🖼 效果展示
+
+真实桌面效果：
+
+![真实桌面效果](docs/screenshots/real-desktop.png)
+
+| 宫本武藏 · 天下无双 | 以静心为境 |
+| :---: | :---: |
+| <img src="docs/screenshots/label-miyamoto.png" width="287" alt="宫本武藏 天下无双"> | <img src="docs/screenshots/label-serenity.png" width="283" alt="以静心为境"> |
+
 ## ✨ 功能
 
 - **多个独立文本框**：想放几个放几个，拖动移动、右下角拖拽缩放，自动保存位置
@@ -24,8 +34,6 @@
 - **托盘常驻**：关闭控制面板只是收进托盘，桌面上的文字一直显示
 - **开机自启**：一键开启，自启时静默运行，不弹控制面板
 - **全局快捷键**：`Ctrl+Alt+L` 一键锁定 / 解锁全部，`Ctrl+Alt+N` 新建文本框
-
-![桌面效果](docs/screenshots/desktop.png)
 
 ## 📥 下载安装
 

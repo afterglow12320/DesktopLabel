@@ -6,6 +6,16 @@ DesktopLabel is a small Windows utility that lets you pin any number of styled t
 
 ![Control panel](docs/screenshots/control.png)
 
+## 🖼 Gallery
+
+On a real desktop:
+
+![Real desktop](docs/screenshots/real-desktop.png)
+
+| Miyamoto Musashi | Serenity |
+| :---: | :---: |
+| <img src="docs/screenshots/label-miyamoto.png" width="287" alt="Miyamoto Musashi label"> | <img src="docs/screenshots/label-serenity.png" width="283" alt="Serenity label"> |
+
 ## Features
 
 - Multiple independent text boxes — drag to move, drag the corner to resize, layout is saved automatically
@@ -18,8 +28,6 @@ DesktopLabel is a small Windows utility that lets you pin any number of styled t
 - Auto-hide chrome after 3 seconds of inactivity, restored on hover (can be disabled)
 - Tray icon, global hotkeys, auto-launch on login (starts silently without opening the panel)
 - Everything updates live and persists across restarts
-
-![Desktop](docs/screenshots/desktop.png)
 
 ## Download
 
