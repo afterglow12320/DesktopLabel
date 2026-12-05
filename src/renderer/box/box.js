@@ -25,9 +25,32 @@
   let revealUntil = 0;
   let idleTimer = null;
   let prevLocked = null;
+  let fontFacesSig = '';
 
   function cssFont(name) {
     return `'${String(name || '').replace(/['"\\\n\r]/g, '')}', sans-serif`;
+  }
+
+  function quoteFamily(name) {
+    return `'${String(name || '').replace(/['"\\\n\r]/g, '')}'`;
+  }
+
+  function ensureFontFaces(fonts) {
+    const list = Array.isArray(fonts) ? fonts : [];
+    const sig = list.map((font) => `${font.family}|${font.url}`).join('\u0001');
+    if (sig === fontFacesSig) return;
+    fontFacesSig = sig;
+
+    const style = document.getElementById('custom-font-faces');
+    if (!style) return;
+    style.textContent = list
+      .map(
+        (font) =>
+          `@font-face{font-family:${quoteFamily(font.family)};src:url(${JSON.stringify(
+            font.url
+          )});font-display:swap;}`
+      )
+      .join('\n');
   }
 
   function rgba(hex, opacity) {
@@ -40,26 +63,83 @@
     return `rgba(${r}, ${g}, ${b}, ${a})`;
   }
 
+  function mixHex(first, second) {
+    const parse = (hex) => {
+      const match = /^#([0-9a-f]{6})$/i.exec(String(hex || ''));
+      const value = match ? match[1] : 'ffffff';
+      return [0, 2, 4].map((offset) => parseInt(value.slice(offset, offset + 2), 16));
+    };
+    const a = parse(first);
+    const b = parse(second);
+    return `#${a
+      .map((value, index) =>
+        Math.round((value + b[index]) / 2)
+          .toString(16)
+          .padStart(2, '0')
+      )
+      .join('')}`;
+  }
+
   function applyStyle(style) {
     const root = document.documentElement.style;
+    const gradient = style.textFill === 'gradient';
+    const textColor = rgba(style.color, style.textOpacity);
+    const shadowCss =
+      style.shadow && style.shadowStrength > 0
+        ? `0 ${Math.round(1 + style.shadowStrength * 0.07)}px ${Math.round(
+            4 + style.shadowStrength * 0.24
+          )}px rgba(0, 0, 0, ${(0.3 + style.shadowStrength / 170).toFixed(2)})`
+        : 'none';
 
     root.setProperty('--font-family', cssFont(style.fontFamily));
     root.setProperty('--font-size', style.fontSize + 'px');
     root.setProperty('--font-weight', style.bold ? '700' : '400');
     root.setProperty('--font-style', style.italic ? 'italic' : 'normal');
     root.setProperty('--text-decoration', style.underline ? 'underline' : 'none');
-    root.setProperty('--text-color', rgba(style.color, style.textOpacity));
+    root.setProperty('--text-color', gradient ? 'transparent' : textColor);
     root.setProperty('--text-align', style.align);
     root.setProperty('--line-height', String(style.lineHeight));
     root.setProperty('--letter-spacing', style.letterSpacing + 'px');
+    root.setProperty('--text-shadow', gradient ? 'none' : shadowCss);
     root.setProperty(
-      '--text-shadow',
-      style.shadow && style.shadowStrength > 0
-        ? `0 ${Math.round(1 + style.shadowStrength * 0.07)}px ${Math.round(
-            4 + style.shadowStrength * 0.24
-          )}px rgba(0, 0, 0, ${(0.3 + style.shadowStrength / 170).toFixed(2)})`
-        : 'none'
+      '--text-filter',
+      gradient && shadowCss !== 'none' ? `drop-shadow(${shadowCss})` : 'none'
     );
+    root.setProperty(
+      '--text-decoration-color',
+      gradient
+        ? rgba(
+            mixHex(style.gradientStart || '#ffffff', style.gradientEnd || '#000000'),
+            style.textOpacity
+          )
+        : textColor
+    );
+    root.setProperty('--caret-color', gradient ? '#7aa2ff' : textColor);
+
+    if (gradient) {
+      const angle = Math.round(
+        Math.max(0, Math.min(360, Number(style.gradientAngle) || 0))
+      );
+      const mid = Math.max(0, Math.min(100, Number(style.gradientMid) || 0));
+      const soft = Math.max(
+        0,
+        Math.min(100, Number(style.gradientSoftness) || 0)
+      );
+      const half = soft / 2;
+      const p1 = Math.max(0, Math.min(100, mid - half));
+      const p2 = Math.max(0, Math.min(100, mid + half));
+      const start = rgba(style.gradientStart || '#ffffff', style.textOpacity);
+      const end = rgba(style.gradientEnd || '#000000', style.textOpacity);
+      root.setProperty(
+        '--text-fill-image',
+        `linear-gradient(${angle}deg, ${start} 0%, ${start} ${p1}%, ${end} ${p2}%, ${end} 100%)`
+      );
+    } else {
+      root.setProperty('--text-fill-image', 'none');
+    }
+
+    if (textEl) textEl.classList.toggle('gradient-text', gradient);
+
     root.setProperty('--radius', style.radius + 'px');
     root.setProperty('--padding', style.padding + 'px');
     root.setProperty('--bg-color', rgba(style.bgColor, style.bgOpacity));
@@ -116,10 +196,16 @@
     box = next;
     applyStyle(next.style);
     document.body.classList.toggle('locked', !!next.locked);
-    if (next.locked && editing) finishEditing();
-    if (!editing && textEl.textContent !== next.text) {
-      textEl.textContent = next.text;
+    const dynamic = !!(next.content && next.content.mode !== 'static');
+    if (editing) {
+      if (dynamic) finishEditing(false);
+      else if (next.locked) finishEditing();
     }
+    const displayText = typeof next.displayText === 'string' ? next.displayText : next.text;
+    if (!editing && textEl.textContent !== displayText) {
+      textEl.textContent = displayText;
+    }
+    syncEditButton();
 
     if (firstApply || (wasLocked !== null && wasLocked !== !!next.locked)) {
       revealChrome();
@@ -157,9 +243,14 @@
   }
 
   function syncEditButton() {
+    const dynamic = !!(box && box.content && box.content.mode !== 'static');
     btnEdit.classList.toggle('active', editing);
     btnEdit.innerHTML = editing ? ICON_CHECK : ICON_PENCIL;
-    btnEdit.title = editing ? '完成编辑（Esc）' : '编辑文字';
+    btnEdit.title = dynamic
+      ? '动态内容，在控制面板修改'
+      : editing
+        ? '完成编辑（Esc）'
+        : '编辑文字';
   }
 
   function placeCaretAtEnd() {
@@ -173,6 +264,11 @@
 
   function startEditing() {
     if (!box || box.locked || editing) return;
+    if (box.content && box.content.mode !== 'static') {
+      revealChrome();
+      api.openControl(box.id);
+      return;
+    }
     editing = true;
     document.body.classList.add('editing');
     textEl.setAttribute('contenteditable', 'plaintext-only');
@@ -270,6 +366,7 @@
   /* ---------------- 状态同步 ---------------- */
 
   api.onState((nextState) => {
+    ensureFontFaces(nextState.customFonts);
     const next = nextState.boxes.find((item) => item.id === boxId);
     if (next) apply(next, nextState.settings);
   });
@@ -290,6 +387,7 @@
   });
 
   api.getState().then((nextState) => {
+    ensureFontFaces(nextState.customFonts);
     const next = nextState.boxes.find((item) => item.id === boxId);
     if (next) apply(next, nextState.settings);
   });

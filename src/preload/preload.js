@@ -25,6 +25,11 @@ contextBridge.exposeInMainWorld('api', {
   resizeStop: (id) => ipcRenderer.invoke('box:resize-stop', id),
   flashBox: (id) => ipcRenderer.invoke('box:flash', id),
 
+  // 预设文本框
+  savePreset: (boxId) => ipcRenderer.invoke('preset:save', boxId),
+  createFromPreset: (presetId) => ipcRenderer.invoke('preset:create', presetId),
+  deletePreset: (presetId) => ipcRenderer.invoke('preset:delete', presetId),
+
   // 控制面板
   openControl: (id) => ipcRenderer.invoke('control:open', id || ''),
   hideControl: () => ipcRenderer.invoke('control:hide'),
@@ -38,5 +43,6 @@ contextBridge.exposeInMainWorld('api', {
 
   // 字体 / 图片
   listFonts: () => ipcRenderer.invoke('fonts:list'),
+  importFonts: () => ipcRenderer.invoke('dialog:import-fonts'),
   pickImage: () => ipcRenderer.invoke('dialog:pick-image'),
 });

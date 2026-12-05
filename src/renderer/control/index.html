@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src file: data:">
+        content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src file: data:; font-src file: data:">
   <title>桌面标签 · 控制面板</title>
   <link rel="stylesheet" href="control.css">
+  <style id="custom-font-faces"></style>
 </head>
 <body>
   <div class="app">
@@ -44,6 +45,13 @@
         </div>
         <ul class="box-list" id="boxList"></ul>
 
+        <div class="preset-section">
+          <div class="list-title preset-title">
+            <span>预设文本框</span>
+            <button class="link-btn" id="btnSavePreset" type="button" title="把当前选中的文本框保存为预设">保存为预设</button>
+          </div>
+          <ul class="preset-list" id="presetList"></ul>
+        </div>
         <div class="sidebar-foot">
           <label class="switch-row" title="闲置 3 秒后隐藏文本框的边框和按钮，鼠标悬停时恢复">
             <span class="switch-label">空闲时自动隐藏</span>
@@ -105,7 +113,46 @@
           <div class="editor-scroll">
             <div class="card">
               <h3>内容</h3>
-              <textarea id="fText" rows="4" placeholder="输入要显示的文字…" spellcheck="false"></textarea>
+              <div class="seg content-mode" id="contentModeSeg">
+                <button type="button" data-mode="static">固定文字</button>
+                <button type="button" data-mode="date">自动日期</button>
+                <button type="button" data-mode="schedule">日程文案</button>
+              </div>
+
+              <div class="field" id="textField">
+                <label id="textFieldLabel">文字内容</label>
+                <textarea id="fText" rows="4" placeholder="输入要显示的文字…" spellcheck="false"></textarea>
+              </div>
+
+              <div class="field hidden" id="datePane">
+                <label>日期模板</label>
+                <textarea id="fDateTemplate" rows="2" placeholder="今天是 {yyyy} 年 {M} 月 {d} 日，{weekday}" spellcheck="false"></textarea>
+                <div class="token-chips" id="tokenChips">
+                  <button type="button" data-token="{yyyy}">年</button>
+                  <button type="button" data-token="{M}">月</button>
+                  <button type="button" data-token="{d}">日</button>
+                  <button type="button" data-token="{weekday}">星期</button>
+                  <button type="button" data-token="{HH}:{mm}">时间</button>
+                </div>
+                <div class="mini-hint">每天 00:00 自动刷新；加了 {HH}:{mm} 会按分钟刷新。</div>
+                <div class="dynamic-preview">
+                  <span class="preview-label">今天显示</span>
+                  <span id="datePreview"></span>
+                </div>
+              </div>
+
+              <div class="field hidden" id="schedulePane">
+                <div class="schedule-head">
+                  <label>日程规则</label>
+                  <button class="link-btn" id="btnAddRule" type="button">+ 添加规则</button>
+                </div>
+                <div class="mini-hint">从上到下匹配，第一条命中的生效；都不命中时显示上面的默认文案。规则文案里可以用 {M} {d} 等日期变量。</div>
+                <ul class="schedule-list" id="scheduleList"></ul>
+                <div class="dynamic-preview">
+                  <span class="preview-label">今天显示</span>
+                  <span id="schedulePreview"></span>
+                </div>
+              </div>
             </div>
 
             <div class="card">
@@ -131,6 +178,17 @@
                     <ul class="font-list" id="fontList"></ul>
                   </div>
                 </div>
+                <div class="font-actions">
+                  <button class="btn btn-ghost font-import-btn" id="btnImportFont" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 4v11"></path>
+                      <path d="M8 11l4 4 4-4"></path>
+                      <path d="M4 20h16"></path>
+                    </svg>
+                    <span id="importFontLabel">导入字体</span>
+                  </button>
+                  <span class="mini-hint">支持 .ttf / .otf，可多选</span>
+                </div>
               </div>
 
               <div class="row">
@@ -147,17 +205,66 @@
                 </div>
               </div>
 
+              <div class="field">
+                <label>文字填充</label>
+                <div class="seg" id="textFillSeg">
+                  <button type="button" data-fill="solid">纯色</button>
+                  <button type="button" data-fill="gradient">渐变</button>
+                </div>
+              </div>
+
+              <div class="field" id="solidColorField">
+                <label>文字颜色</label>
+                <div class="color-row">
+                  <input type="color" id="fColor" value="#ffffff">
+                  <span class="mini-hint">纯色填充</span>
+                </div>
+              </div>
+
+              <div class="field hidden" id="gradientPane">
+                <div class="gradient-preview" id="gradientPreview"></div>
+                <div class="row">
+                  <div class="field">
+                    <label>起始颜色</label>
+                    <input type="color" id="fGradientStart" value="#ffffff">
+                  </div>
+                  <div class="field">
+                    <label>结束颜色</label>
+                    <input type="color" id="fGradientEnd" value="#000000">
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="field">
+                    <label>方向 <span class="val" id="gradientAngleVal">90°</span></label>
+                    <input type="range" id="rGradientAngle" min="0" max="360" step="1" value="90">
+                  </div>
+                  <div class="field">
+                    <label>分界位置 <span class="val" id="gradientMidVal">50%</span></label>
+                    <input type="range" id="rGradientMid" min="0" max="100" step="1" value="50">
+                  </div>
+                </div>
+                <div class="field">
+                  <label>过渡宽度 <span class="val" id="gradientSoftVal">20%</span></label>
+                  <input type="range" id="rGradientSoft" min="0" max="100" step="1" value="20">
+                </div>
+                <div class="gradient-presets" id="gradientPresets">
+                  <button type="button" data-preset="lr">左白右黑</button>
+                  <button type="button" data-preset="tb">上白下黑</button>
+                  <button type="button" data-preset="diag">对角</button>
+                  <button type="button" data-preset="swap">反转颜色</button>
+                  <button type="button" data-preset="hard">硬分割</button>
+                </div>
+                <div class="mini-hint">渐变按整个文字区域铺开；90° 是从左到右，0° 是从下到上。</div>
+              </div>
+
               <div class="row">
                 <div class="field">
                   <label>字间距 <span class="val" id="letterSpacingVal">0 px</span></label>
                   <input type="range" id="rLetterSpacing" min="-10" max="50" step="0.5" value="0">
                 </div>
                 <div class="field">
-                  <label>文字颜色 <span class="val" id="textAlphaVal">100%</span></label>
-                  <div class="color-row">
-                    <input type="color" id="fColor" value="#ffffff">
-                    <input type="range" id="rTextAlpha" min="0" max="100" step="1" value="100">
-                  </div>
+                  <label>文字不透明度 <span class="val" id="textAlphaVal">100%</span></label>
+                  <input type="range" id="rTextAlpha" min="0" max="100" step="1" value="100">
                 </div>
               </div>
 
@@ -252,12 +359,23 @@
                 <div class="bg-thumb" id="bgThumb">
                   <span class="bg-thumb-empty">无图片</span>
                   <img id="bgThumbImg" alt="" class="hidden">
+                  <span class="bg-thumb-animated hidden" id="bgThumbAnimated">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.5v13l11-6.5-11-6.5Z"></path>
+                    </svg>
+                    动图
+                  </span>
                 </div>
                 <div class="bg-image-actions">
                   <button class="btn btn-ghost" id="btnPickBg" type="button">选择图片…</button>
                   <button class="btn btn-ghost danger-text hidden" id="btnClearBg" type="button">移除图片</button>
-                  <div class="mini-hint">支持 PNG / JPG / GIF / WebP</div>
+                  <div class="mini-hint">支持 PNG / JPG / WebP / GIF / APNG；动图上限 30 MB、2048px、300 帧 / 30 秒</div>
                 </div>
+              </div>
+
+              <div class="bg-meta hidden" id="bgMeta">
+                <span class="bg-badge" id="bgBadge">图片</span>
+                <span id="bgMetaText"></span>
               </div>
 
               <div class="field" id="imgFitField">
@@ -317,6 +435,16 @@
 
             <div class="card">
               <h3>行为</h3>
+              <div class="switch-row big">
+                <div class="switch-copy">
+                  <div class="switch-title">在桌面上显示</div>
+                  <div class="switch-desc">关闭后文本框从桌面隐藏，但仍保留在左侧列表里</div>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="fVisible" checked>
+                  <span class="switch-track"></span>
+                </span>
+              </div>
               <div class="switch-row big">
                 <div class="switch-copy">
                   <div class="switch-title">锁定（鼠标穿透）</div>

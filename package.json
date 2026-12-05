@@ -1,7 +1,7 @@
 {
   "name": "desktop-label",
   "productName": "DesktopLabel",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "把文字贴在桌面上：可拖动、可锁定、鼠标可穿透的桌面文本框（类似桌面歌词）",
   "author": "DesktopLabel contributors",
   "license": "MIT",
@@ -34,7 +34,24 @@
       "src/**/*",
       "resources/**/*",
       "!resources/icon-source.png",
-      "package.json"
+      "!resources/fonts/**/*",
+      "package.json",
+      "THIRD-PARTY-NOTICES.md"
+    ],
+    "asarUnpack": [
+      "node_modules/sharp/**",
+      "node_modules/@img/**"
+    ],
+    "npmRebuild": false,
+    "extraResources": [
+      {
+        "from": "resources/fonts/presets",
+        "to": "fonts/presets"
+      },
+      {
+        "from": "resources/fonts/licenses",
+        "to": "fonts/licenses"
+      }
     ],
     "win": {
       "target": [
@@ -67,5 +84,9 @@
   "allowScripts": {
     "electron@45.6.0": true,
     "electron-winstaller@5.4.0": true
+  },
+  "dependencies": {
+    "sharp": "^0.35.6",
+    "upng-js": "^2.1.0"
   }
 }

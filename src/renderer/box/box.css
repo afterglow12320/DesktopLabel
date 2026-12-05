@@ -9,6 +9,10 @@
   --line-height: 1.4;
   --letter-spacing: 0px;
   --text-shadow: none;
+  --text-fill-image: none;
+  --text-filter: none;
+  --text-decoration-color: currentColor;
+  --caret-color: auto;
   --radius: 16px;
   --padding: 18px;
   --bg-color: rgba(16, 20, 24, 0.4);
@@ -90,6 +94,7 @@ body.editing .stage::after {
   font-weight: var(--font-weight);
   font-style: var(--font-style);
   text-decoration: var(--text-decoration);
+  text-decoration-color: var(--text-decoration-color, currentColor);
   text-align: var(--text-align);
   line-height: var(--line-height);
   letter-spacing: var(--letter-spacing);
@@ -97,8 +102,18 @@ body.editing .stage::after {
   overflow-wrap: anywhere;
   word-break: break-word;
   text-shadow: var(--text-shadow);
+  caret-color: var(--caret-color, auto);
+  filter: var(--text-filter, none);
   overflow: hidden;
   pointer-events: none;
+}
+
+.text.gradient-text {
+  background-image: var(--text-fill-image, none);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
 .text:empty::before {
